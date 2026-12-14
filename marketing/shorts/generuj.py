@@ -50,7 +50,7 @@ def scenariusze(dni):
     D, DS = str(dni), slownie(dni)
     dn = dni_slowo(dni)
     return [
-        dict(id=1, gra="klocki", tytul="zeano_shorts_1_klocki", linie=[
+        dict(id=1, glos="darkman", gra="klocki", tytul="zeano_shorts_1_klocki", linie=[
             ("STOP! NIE SCROLLUJ! BABCIA PATRZY 👀", "Stop! Nie skroluj! Babcia patrzy!", "render", "hook"),
             (f"ZOSTAŁO {D} {dn.upper()} DO DNIA BABCI ⏰", f"Zostało tylko {DS} {dn} do Dnia Babci i Dziadka!", "render", "hook"),
             ("A TY DALEJ BEZ PREZENTU?! 😱", "A ty dalej nie masz prezentu?!", "render", "problem"),
@@ -65,7 +65,7 @@ def scenariusze(dni):
             ("21 STYCZNIA. NIE ZAWAL. 🫵", "Dwudziesty pierwszy stycznia! Nie zawal!", "render", "hook"),
             ("ZEANO.SHOP 🎁 WBIJAJ!", "Wbijaj na zeano kropka szop! Teraz! Już!", "render", "cta"),
         ]),
-        dict(id=2, gra="fps", tytul="zeano_shorts_2_strzelanka", linie=[
+        dict(id=2, glos="mc_speech", gra="fps", tytul="zeano_shorts_2_strzelanka", linie=[
             ("3... 2... 1... HEADSHOT W PROBLEM 🎯", "Trzy, dwa, jeden! Hedszot w problem!", "render", "hook"),
             (f"{D} {dn.upper()} DO DNIA BABCI I DZIADKA 💀", f"{DS} {dn} do Dnia Babci i Dziadka!", "render", "hook"),
             ("DZIADEK SZUKA RADIA OD 1987 ❌", "Problem! Dziadek szuka radia od tysiąc dziewięćset osiemdziesiątego siódmego!", "radio_stare", "problem"),
@@ -79,7 +79,7 @@ def scenariusze(dni):
             ("TEAM BABCIA WYGRYWA RUNDĘ 🏆", "Tim babcia wygrywa rundę!", "render", "hook"),
             ("ZEANO.SHOP 🎁 GG EZ", "Zeano kropka szop! Dżi dżi izi!", "render", "cta"),
         ]),
-        dict(id=3, gra="strefa", tytul="zeano_shorts_3_strefa", linie=[
+        dict(id=3, glos="darkman", gra="strefa", tytul="zeano_shorts_3_strefa", linie=[
             ("STREFA SIĘ ZAMYKA!!! 🌀", "Strefa się zamyka! Uciekaj!", "render", "hook"),
             (f"ZOSTAŁO {D} {dn.upper()} DO 21 STYCZNIA ⏳", f"Zostało {DS} {dn} do dwudziestego pierwszego stycznia!", "render", "hook"),
             ("SMARTFON DLA BABCI = 47 IKONEK ❌", "Problem! Smartfon dla babci to czterdzieści siedem ikonek!", "smartfon", "problem"),
@@ -92,7 +92,7 @@ def scenariusze(dni):
             ("VICTORY ROYALE DLA DZIADKA 👑", "Zwycięstwo dla dziadka!", "render", "hook"),
             ("ZEANO.SHOP 🎁 ZANIM STREFA CIĘ ZJE", "Zeano kropka szop! Zanim strefa cię zje!", "render", "cta"),
         ]),
-        dict(id=4, gra="miasto", tytul="zeano_shorts_4_miasto", linie=[
+        dict(id=4, glos="gosia", gra="miasto", tytul="zeano_shorts_4_miasto", linie=[
             ("⭐⭐⭐⭐⭐ ŚCIGA CIĘ POLICJA PREZENTOWA", "Pięć gwiazdek! Ściga cię policja prezentowa!", "render", "hook"),
             (f"BO DO DNIA BABCI ZOSTAŁO {D} {dn.upper()} 🚨", f"Bo do Dnia Babci zostało {DS} {dn}!", "render", "hook"),
             ("ZNOWU SKARPETKI? 🧦❌", "Problem! Znowu skarpetki?!", "skarpetki", "problem"),
@@ -227,14 +227,30 @@ def wav_czytaj(p):
     return d
 
 
+GLOSY_DIR = os.path.join(TU, "glosy")
+GLOSY_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-pl_PL-{}-medium.tar.bz2"
+
+
+def model_glosu(nazwa):
+    """Neuronowy polski głos Piper; pobierany przy pierwszym użyciu do marketing/shorts/glosy/."""
+    d = os.path.join(GLOSY_DIR, f"vits-piper-pl_PL-{nazwa}-medium")
+    m = os.path.join(d, f"pl_PL-{nazwa}-medium.onnx")
+    if not os.path.exists(m):
+        os.makedirs(GLOSY_DIR, exist_ok=True)
+        subprocess.run(f"curl -sSL --fail {GLOSY_URL.format(nazwa)} | tar xj -C {GLOSY_DIR}", shell=True, check=True)
+    return m
+
+
 def tts(tekst, tmp, i, glos):
     surowy = os.path.join(tmp, f"tts{i}_r.wav"); gotowy = os.path.join(tmp, f"tts{i}.wav")
-    subprocess.run(["espeak-ng", "-v", glos["v"], "-s", str(glos["s"]), "-p", str(glos["p"]), "-a", "190",
-                    "-w", surowy, tekst], check=True)
-    # podbicie wysokości o ~35% i przyspieszenie + kompresja i lekki przester: natrętnie
+    subprocess.run([sys.executable, "-m", "piper", "-m", model_glosu(glos["v"]), "-f", surowy,
+                    "--length-scale", str(glos["dl"]), "--noise-scale", "0.75", "--noise-w-scale", "0.9",
+                    "--sentence-silence", "0.05"], input=tekst.encode(), check=True, capture_output=True)
+    # lekko wyżej i szybciej, mocna kompresja i "obecność" jak u lektora reklam, ale bez robota
     filtr = (f"asetrate=22050*{glos['pitch']},aresample={SR},atempo={glos['tempo']},"
-             "highpass=f=180,acompressor=threshold=-20dB:ratio=6:attack=2:release=60,"
-             "volume=2.2,alimiter=limit=0.95")
+             "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+             "highpass=f=90,equalizer=f=3500:t=q:w=1:g=4,acompressor=threshold=-22dB:ratio=5:attack=3:release=80,"
+             "volume=2.0,alimiter=limit=0.95")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", surowy, "-af", filtr, "-ac", "1", "-ar", str(SR),
                     gotowy], check=True)
     return wav_czytaj(gotowy)
@@ -622,16 +638,17 @@ def rysuj_napis(img, tekst, cy, postep, t, akcent):
 
 # ---------------------------------------------------------------- jeden film
 def zrob_film(arg):
-    sc, dni, szybko = arg
+    sc, dni, szybko, plaskie = arg
     rng = np.random.default_rng(sc["id"] * 1000 + 7)
     tmp = tempfile.mkdtemp(prefix="zeano_")
-    glos = [dict(v="pl", s=185, p=95, pitch=1.38, tempo=1.18), dict(v="pl+f3", s=190, p=99, pitch=1.30, tempo=1.20),
-            dict(v="pl", s=180, p=80, pitch=1.45, tempo=1.15), dict(v="pl+m3", s=190, p=90, pitch=1.35, tempo=1.22)][sc["id"] - 1]
+    glos = dict(darkman=dict(v="darkman", dl=0.72, pitch=1.05, tempo=1.10),
+                gosia=dict(v="gosia", dl=0.74, pitch=1.04, tempo=1.10),
+                mc_speech=dict(v="mc_speech", dl=0.74, pitch=1.04, tempo=1.10))[sc["glos"]]
     # --- audio: kolejne linie, każda zaczyna nowy "problem" co ~2 s
     glosy = [tts(sp, tmp, i, glos) for i, (_, sp, _, _) in enumerate(sc["linie"])]
     czasy, t0 = [], 0.35
     for g in glosy:
-        dl = max(1.55, len(g) / SR + 0.12)
+        dl = max(1.5, len(g) / SR + 0.08)
         czasy.append((t0, t0 + dl)); t0 += dl
     koniec = t0 + 1.4
     N = int(koniec * SR)
@@ -677,6 +694,18 @@ def zrob_film(arg):
               ((40, 220, 120), (0, 120, 255)), ((255, 0, 60), (40, 0, 120)), ((250, 250, 0), (255, 60, 200))]
     gra = GRY[sc["gra"]]
     nklatek = int(koniec * FPS)
+    # tło 3D: scena three.js nagrana w przeglądarce (gry/scena.html); płaskie rysunki tylko awaryjnie
+    czytnik = None
+    if not plaskie:
+        import json
+        kill = [dict(t=round(czasy[i][0], 2), tekst=f"TY → {l[0].split('❌')[0].strip()[:24]}")
+                for i, l in enumerate(sc["linie"]) if l[3] == "problem"]
+        kp = os.path.join(tmp, "kill.json"); json.dump(kill, open(kp, "w"), ensure_ascii=False)
+        klip = os.path.join(tmp, "gra.mp4")
+        subprocess.run(["node", os.path.join(TU, "gry", "render.js"), sc["gra"], str(koniec + 0.2), klip, str(dni), kp], check=True)
+        czytnik = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-i", klip, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    rozm_dol = W * (H - SPLIT) * 3
     naklejki = ["🔥", "💯", "😳", "🤯", "⚡", "💥", "👵", "👴", "🎁", "❤️", "🚨", "😂", "🗿", "✨"]
     killfeed_teksty = []
     for fi in range(nklatek):
@@ -728,12 +757,16 @@ def zrob_film(arg):
             em = emoji_img("✅", int(200 * ease_out_back((lt - 0.2) / 0.3)) or 1)
             img.alpha_composite(em, (W - em.width - 50, SPLIT - em.height - 160))
         # --- dół: rozgrywka
-        dol = Image.new("RGBA", (W, H - SPLIT), (0, 0, 0, 255))
-        dd = ImageDraw.Draw(dol, "RGBA")
-        if sc["gra"] == "fps":
-            if rodz == "problem" and (not killfeed_teksty or killfeed_teksty[-1][0] != li):
-                killfeed_teksty.append((li, f"TY → {napis.split('❌')[0].strip()[:22]}"))
-        gra(dd, 0, 0, W, H - SPLIT, t, sc["id"] * 31, dict(dni=dni, killfeed=[k for _, k in killfeed_teksty]))
+        if czytnik:
+            dane = czytnik.stdout.read(rozm_dol)
+            dol = Image.frombytes("RGB", (W, H - SPLIT), dane).convert("RGBA") if len(dane) == rozm_dol else dol
+        else:
+            dol = Image.new("RGBA", (W, H - SPLIT), (0, 0, 0, 255))
+            dd = ImageDraw.Draw(dol, "RGBA")
+            if sc["gra"] == "fps":
+                if rodz == "problem" and (not killfeed_teksty or killfeed_teksty[-1][0] != li):
+                    killfeed_teksty.append((li, f"TY → {napis.split('❌')[0].strip()[:22]}"))
+            gra(dd, 0, 0, W, H - SPLIT, t, sc["id"] * 31, dict(dni=dni, killfeed=[k for _, k in killfeed_teksty]))
         img.alpha_composite(dol, (0, SPLIT))
         d = ImageDraw.Draw(img, "RGBA")
         d.rectangle((0, SPLIT - 8, W, SPLIT + 8), fill=(255, 255, 255))
@@ -793,13 +826,18 @@ def main():
     ap.add_argument("--dni", type=int, default=30, help="ile dni zostało do Dnia Babci (21 stycznia)")
     ap.add_argument("--tylko", default="", help="np. 1,3")
     ap.add_argument("--szybko", action="store_true")
+    ap.add_argument("--plaskie", action="store_true", help="płaskie tła 2D zamiast scen 3D (bez przeglądarki)")
+    ap.add_argument("--glos", choices=["darkman", "gosia", "mc_speech"], help="jeden lektor do wszystkich filmów")
     a = ap.parse_args()
     sc = scenariusze(a.dni)
     if a.tylko:
         wyb = {int(x) for x in a.tylko.split(",")}
         sc = [s for s in sc if s["id"] in wyb]
+    if a.glos:
+        for s in sc:
+            s["glos"] = a.glos
     with Pool(min(4, len(sc))) as p:
-        for plik, dl in p.imap_unordered(zrob_film, [(s, a.dni, a.szybko) for s in sc]):
+        for plik, dl in p.imap_unordered(zrob_film, [(s, a.dni, a.szybko, a.plaskie) for s in sc]):
             print(f"{plik}  ({dl:.1f} s)")
 
 
