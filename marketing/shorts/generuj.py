@@ -53,7 +53,7 @@ def scenariusze(dni):
         dict(id=1, glos="darkman", gra="klocki", tytul="zeano_shorts_1_klocki", linie=[
             ("STOP! NIE SCROLLUJ! BABCIA PATRZY 👀", "Stop! Nie skroluj! Babcia patrzy!", "render", "hook"),
             (f"ZOSTAŁO {D} {dn.upper()} DO DNIA BABCI ⏰", f"Zostało tylko {DS} {dn} do Dnia Babci i Dziadka!", "render", "hook"),
-            ("A TY DALEJ BEZ PREZENTU?! 😱", "A ty dalej nie masz prezentu?!", "render", "problem"),
+            ("A TY DALEJ BEZ PREZENTU?! 😱", "A ty dalej nie masz prezentu?!", "pudlo", "problem"),
             ("BABCIA NIE UMIE ODEBRAĆ SMARTFONA ❌", "Problem! Babcia nie umie odebrać smartfona!", "smartfon", "problem"),
             ("ZEANO POCKET: JEDEN ZIELONY PRZYCISK ✅", "Zeano Pocket! Jeden zielony przycisk!", "rozmowa", "ok"),
             ("DZIADEK ZAPOMINA O LEKACH ❌", "Problem! Dziadek zapomina o lekach!", "tabletki", "problem"),
@@ -211,7 +211,7 @@ def przygotuj_obrazy():
     # "problemy" jako wielkie emoji
     for k, e in [("smartfon", "📱"), ("tabletki", "💊"), ("mrowki", "🐜"), ("telefon", "📞"), ("radio_stare", "📻"),
                  ("rece", "🫨"), ("serce", "💔"), ("chmura", "🌧"), ("okulary", "👓"), ("skarpetki", "🧦"),
-                 ("bateria", "🪫")]:
+                 ("bateria", "🪫"), ("pudlo", "📦")]:
         ob[k] = emoji_img(e, 520)
     return ob
 

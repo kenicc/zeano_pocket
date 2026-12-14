@@ -9,14 +9,15 @@
 | `zeano_shorts_3_strefa.mp4` | battle royale, zamykająca się strefa | za trudny smartfon, okulary, nieodebrane, SIM |
 | `zeano_shorts_4_miasto.mp4` | pościg po mieście z góry | skarpetki, leki, bateria, kontakty zdalnie |
 
-Wszystko jest generowane od zera: głos (espeak-ng, podkręcony), muzyka i efekty (numpy),
-rozgrywka (proceduralnie, bez materiałów z prawdziwych gier), zdjęcia produktu z `hardware/` i `firmware/docs/ekrany/`.
+Lektor: neuronowe polskie głosy Piper (`darkman` w filmach 1 i 3, `mc_speech` w 2, `gosia` w 4), pobierane same do `glosy/`.
+Tła: sceny 3D w three.js (`gry/scena.html`), nagrywane klatka po klatce w Chromium (`gry/render.js`); modele i tekstury są generowane, bez materiałów z prawdziwych gier.
+Muzyka i efekty: syntezowane w numpy. Zdjęcia produktu z `hardware/` i `firmware/docs/ekrany/`.
 
 Ponowne wygenerowanie, np. gdy zostanie inna liczba dni:
 
 ```bash
-apt-get install -y espeak-ng ffmpeg && pip install pillow numpy
+pip install pillow numpy piper-tts && (cd marketing/shorts/gry && npm install)
 python3 marketing/shorts/generuj.py --dni 30
 ```
 
-`--tylko 2,4` robi wybrane filmy, `--szybko` szybszy podgląd. Teksty są w funkcji `scenariusze()`.
+`--tylko 2,4` robi wybrane filmy, `--glos gosia` jeden lektor do wszystkich, `--szybko` szybszy podgląd. Render 3D trwa ok. 10 min na film. Teksty są w funkcji `scenariusze()`.
