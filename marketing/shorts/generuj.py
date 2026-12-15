@@ -65,7 +65,7 @@ def scenariusze(dni):
             ("21 STYCZNIA. NIE ZAWAL. 🫵", "Dwudziesty pierwszy stycznia! Nie zawal!", "render", "hook"),
             ("ZEANO.SHOP 🎁 WBIJAJ!", "Wbijaj na zeano kropka szop! Teraz! Już!", "render", "cta"),
         ]),
-        dict(id=2, glos="mc_speech", gra="fps", tytul="zeano_shorts_2_strzelanka", linie=[
+        dict(id=2, glos="darkman", gra="fps", tytul="zeano_shorts_2_strzelanka", linie=[
             ("3... 2... 1... HEADSHOT W PROBLEM 🎯", "Trzy, dwa, jeden! Hedszot w problem!", "render", "hook"),
             (f"{D} {dn.upper()} DO DNIA BABCI I DZIADKA 💀", f"{DS} {dn} do Dnia Babci i Dziadka!", "render", "hook"),
             ("DZIADEK SZUKA RADIA OD 1987 ❌", "Problem! Dziadek szuka radia od tysiąc dziewięćset osiemdziesiątego siódmego!", "radio_stare", "problem"),
@@ -92,7 +92,7 @@ def scenariusze(dni):
             ("VICTORY ROYALE DLA DZIADKA 👑", "Zwycięstwo dla dziadka!", "render", "hook"),
             ("ZEANO.SHOP 🎁 ZANIM STREFA CIĘ ZJE", "Zeano kropka szop! Zanim strefa cię zje!", "render", "cta"),
         ]),
-        dict(id=4, glos="gosia", gra="miasto", tytul="zeano_shorts_4_miasto", linie=[
+        dict(id=4, glos="darkman", gra="miasto", tytul="zeano_shorts_4_miasto", linie=[
             ("⭐⭐⭐⭐⭐ ŚCIGA CIĘ POLICJA PREZENTOWA", "Pięć gwiazdek! Ściga cię policja prezentowa!", "render", "hook"),
             (f"BO DO DNIA BABCI ZOSTAŁO {D} {dn.upper()} 🚨", f"Bo do Dnia Babci zostało {DS} {dn}!", "render", "hook"),
             ("ZNOWU SKARPETKI? 🧦❌", "Problem! Znowu skarpetki?!", "skarpetki", "problem"),

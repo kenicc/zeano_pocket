@@ -9,7 +9,7 @@
 | `zeano_shorts_3_strefa.mp4` | battle royale, zamykająca się strefa | za trudny smartfon, okulary, nieodebrane, SIM |
 | `zeano_shorts_4_miasto.mp4` | pościg po mieście z góry | skarpetki, leki, bateria, kontakty zdalnie |
 
-Lektor: neuronowe polskie głosy Piper (`darkman` w filmach 1 i 3, `mc_speech` w 2, `gosia` w 4), pobierane same do `glosy/`.
+Lektor: neuronowe polskie głosy Piper (`darkman` we wszystkich filmach; do wyboru też `gosia` i `mc_speech`), pobierane same do `glosy/`.
 Tła: sceny 3D w three.js (`gry/scena.html`), nagrywane klatka po klatce w Chromium (`gry/render.js`); modele i tekstury są generowane, bez materiałów z prawdziwych gier.
 Muzyka i efekty: syntezowane w numpy. Zdjęcia produktu z `hardware/` i `firmware/docs/ekrany/`.
 
