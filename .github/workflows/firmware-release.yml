@@ -1,0 +1,83 @@
+# Wydanie firmware: tag fw-v<wersja> zgodny z firmware/src/Version.h robi szkic
+# wydania z jednym plikiem na wariant urządzenia. Plik zawiera wszystko
+# (program, partycje, dźwięki) i wgrywa się go na nową płytkę od adresu 0:
+#   esptool --chip esp32s3 write_flash 0x0 lumi-allegro-0.4.0.bin
+# albo w przeglądarce: https://espressif.github.io/esptool-js/
+# Kasuje konfigurację zapisaną w urządzeniu. Aktualizacje przez internet do
+# działających urządzeń dalej robi firmware/tools/release.py (klucz podpisu
+# nie trafia na GitHuba).
+name: Firmware release
+
+on:
+  push:
+    tags: ["fw-v*"]
+  pull_request:
+    paths: [".github/workflows/firmware-release.yml", "firmware/platformio.ini", "firmware/partitions.csv"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: firmware-release-${{ github.ref }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            firmware/.pio/libdeps
+          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+      - run: pip install platformio "esptool==4.*"
+
+      - name: Wersja
+        run: |
+          version=$(sed -nE 's/^#define LUMI_FW_VERSION "([^"]+)"/\1/p' src/Version.h)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "fw-v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME, a w src/Version.h jest $version"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Testy logiki
+        run: pio test -e native
+
+      - name: Pliki do wgrania
+        run: |
+          mkdir -p dist
+          boot_app0=framework-arduinoespressif32/tools/partitions/boot_app0.bin
+          # Adresy z partitions.csv.
+          offset() { awk -F, -v n="$1" '$1 == n { gsub(/ /, "", $4); print $4 }' partitions.csv; }
+          for env in allegro proto series; do
+            pio run -e "$env"
+            pio run -e "$env" -t buildfs
+            out=.pio/build/$env
+            esptool.py --chip esp32s3 merge_bin -o "dist/lumi-$env-$VERSION.bin" \
+              --flash_mode keep --flash_size 16MB \
+              0x0 "$out/bootloader.bin" 0x8000 "$out/partitions.bin" \
+              "$(offset otadata)" "$HOME/.platformio/packages/$boot_app0" \
+              "$(offset app0)" "$out/firmware.bin" "$(offset littlefs)" "$out/littlefs.bin"
+          done
+          (cd dist && sha256sum ./*.bin > SHA256SUMS.txt)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: firmware/dist/
+
+      - name: Szkic wydania
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --title "LUMI firmware $VERSION" --generate-notes

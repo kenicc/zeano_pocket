@@ -1,0 +1,13 @@
+# Raz w miesiącu jeden zbiorczy PR z drobnymi aktualizacjami, duże wersje osobno.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule: { interval: monthly }
+    groups:
+      npm: { update-types: [minor, patch] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
