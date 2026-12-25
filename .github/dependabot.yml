@@ -6,6 +6,13 @@ updates:
     schedule: { interval: monthly }
     groups:
       npm: { update-types: [minor, patch] }
+    ignore:
+      # Typy Node mają pasować do wersji Node w CI (22), a nie do najnowszej.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # Z TypeScript 7 build się nie udaje (brak typów dla importów CSS).
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
