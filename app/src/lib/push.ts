@@ -1,5 +1,5 @@
 import "server-only";
-import webpush from "web-push";
+import * as webpush from "web-push";
 import type { Alert } from "./alerts";
 import { admin } from "./supabase/admin";
 
